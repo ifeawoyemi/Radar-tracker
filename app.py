@@ -8,6 +8,14 @@ st.title("🛡️ Live Global Cyberattack Radar")
 st.markdown("Real-time Layer 7 DDoS & web attack telemetry powered by the **Cloudflare Radar API**.")
 
 def load_token():
+    # 1. Check Streamlit Community Cloud Secrets
+    try:
+        if "CLOUDFLARE_TOKEN" in st.secrets:
+            return st.secrets["CLOUDFLARE_TOKEN"]
+    except Exception:
+        pass
+
+    # 2. Fallback to local .env file
     if os.path.exists(".env"):
         with open(".env") as f:
             for line in f:
