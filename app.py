@@ -11,7 +11,7 @@ def load_token():
     # 1. Check Streamlit Community Cloud Secrets
     try:
         if "CLOUDFLARE_TOKEN" in st.secrets:
-            return st.secrets["CLOUDFLARE_TOKEN"]
+            return str(st.secrets["CLOUDFLARE_TOKEN"]).strip()
     except Exception:
         pass
 
@@ -20,14 +20,15 @@ def load_token():
         with open(".env") as f:
             for line in f:
                 if line.startswith("CLOUDFLARE_TOKEN="):
-                    return line.strip().split("=", 1)[1]
+                    return line.strip().split("=", 1)[1].strip().strip('"').strip("'")
     return ""
 
-api_token = st.sidebar.text_input("Cloudflare API Token", value=load_token(), type="password")
+# Load token quietly on the server (never send it to the browser UI)
+api_token = load_token()
 time_range = st.sidebar.selectbox("Time Range", ["1d", "7d", "30d"], index=1)
 
-if not api_token or api_token == "PASTE_YOUR_TOKEN_HERE":
-    st.warning("👈 Enter your Cloudflare Radar Read-Only API Token in the sidebar (or .env file) to load live attack data.")
+if not api_token or api_token == "your_actual_token_here":
+    st.warning("Cloudflare API Token not configured. Set CLOUDFLARE_TOKEN in .env or Streamlit Secrets.")
     st.stop()
 
 headers = {"Authorization": f"Bearer {api_token}"}
@@ -72,7 +73,7 @@ with left_col:
         origins_df[["originCountryName", "originCountryAlpha2", "value"]].rename(
             columns={"originCountryName": "Country", "originCountryAlpha2": "Code", "value": "Share (%)"}
         ),
-        use_container_width=True,
+        width="stretch",
     )
 
 with right_col:
@@ -83,5 +84,5 @@ with right_col:
         targets_df[["targetCountryName", "targetCountryAlpha2", "value"]].rename(
             columns={"targetCountryName": "Country", "targetCountryAlpha2": "Code", "value": "Share (%)"}
         ),
-        use_container_width=True,
+        width="stretch",
     )
